@@ -33,6 +33,7 @@ func _ready() -> void:
 	_build_slots()
 	if Engine.is_editor_hint():
 		return
+	Music.play_menu()
 	_update_title()
 	if characters.size() > 0 and characters[0] != null:
 		_set_side_preview(1, characters[0], false)
