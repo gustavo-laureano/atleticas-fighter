@@ -9,9 +9,17 @@ extends Node2D
 
 @onready var spawns: Array[Marker2D] = [$PlayerSpawn, $Player2Spawn]
 @onready var hud: CanvasLayer = $CanvasLayer
+@onready var background: Sprite2D = $Sprite2D
+
+var _left_wall: CollisionShape2D
+var _right_wall: CollisionShape2D
 
 
 func _ready() -> void:
+	_create_screen_walls()
+	_fit_background()
+	get_viewport().size_changed.connect(_fit_background)
+
 	for i in 2:
 		var data: CharacterData = GameState.selected_characters[i]
 		if data == null:
@@ -31,3 +39,34 @@ func _ready() -> void:
 
 	# Começa a luta: toca o áudio FIGHT e mostra "FIGHT!" na tela.
 	add_child(FightIntro.new())
+
+
+# Cria paredes invisíveis nas bordas esquerda e direita da tela.
+func _create_screen_walls() -> void:
+	var walls := StaticBody2D.new()
+	walls.name = "ScreenWalls"
+	add_child(walls)
+	var shape := RectangleShape2D.new()
+	shape.size = Vector2(100.0, 4000.0)
+	_left_wall = CollisionShape2D.new()
+	_left_wall.shape = shape
+	walls.add_child(_left_wall)
+	_right_wall = CollisionShape2D.new()
+	_right_wall.shape = shape
+	walls.add_child(_right_wall)
+
+
+# Ajusta o fundo para cobrir 100% da tela em qualquer proporção/janela (sem faixa cinza)
+# e posiciona as paredes invisíveis exatamente nas bordas da tela.
+func _fit_background() -> void:
+	var vp := get_viewport_rect().size
+	if _left_wall != null:
+		_left_wall.position = Vector2(-50.0, vp.y * 0.5)
+	if _right_wall != null:
+		_right_wall.position = Vector2(vp.x + 50.0, vp.y * 0.5)
+	if background == null or background.texture == null:
+		return
+	var tex := background.texture.get_size()
+	var s := maxf(vp.x / tex.x, vp.y / tex.y)
+	background.position = vp * 0.5
+	background.scale = Vector2(s, s)

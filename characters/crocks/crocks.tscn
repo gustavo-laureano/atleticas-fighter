@@ -28,9 +28,36 @@
 [ext_resource type="Texture2D" path="res://characters/crocks/special/7.png" id="37_special"]
 [ext_resource type="Texture2D" path="res://characters/crocks/special/8.png" id="38_special"]
 [ext_resource type="Texture2D" path="res://characters/crocks/hurt/1.png" id="40_hurt1"]
+[ext_resource type="Texture2D" path="res://characters/crocks/block/1.png" id="41_block1"]
+[ext_resource type="Texture2D" path="res://characters/crocks/crouch_block/1.png" id="42_cblock1"]
+[ext_resource type="Texture2D" path="res://characters/crocks/air_attack/1.png" id="43_airatk1"]
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_86ap7"]
 animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("43_airatk1")
+}],
+"loop": 0,
+"name": &"air_attack",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("42_cblock1")
+}],
+"loop": 1,
+"name": &"crouch_block",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("41_block1")
+}],
+"loop": 1,
+"name": &"block",
+"speed": 5.0
+}, {
 "frames": [{
 "duration": 1.0,
 "texture": ExtResource("31_special")

@@ -24,8 +24,35 @@
 [ext_resource type="Texture2D" uid="uid://ujaq8uo5fs6x" path="res://characters/bravios/special/3.png" id="19_spec3"]
 [ext_resource type="Texture2D" uid="uid://boy7284latift" path="res://characters/bravios/special/4.png" id="20_spec4"]
 [ext_resource type="Texture2D" path="res://characters/bravios/hurt/1.png" id="40_hurt1"]
+[ext_resource type="Texture2D" path="res://characters/bravios/block/1.png" id="41_block1"]
+[ext_resource type="Texture2D" path="res://characters/bravios/crouch_block/1.png" id="42_cblock1"]
+[ext_resource type="Texture2D" path="res://characters/bravios/air_attack/1.png" id="43_airatk1"]
 [sub_resource type="SpriteFrames" id="SpriteFrames_86ap7"]
 animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("43_airatk1")
+}],
+"loop": 0,
+"name": &"air_attack",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("42_cblock1")
+}],
+"loop": 1,
+"name": &"crouch_block",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("41_block1")
+}],
+"loop": 1,
+"name": &"block",
+"speed": 5.0
+}, {
 "frames": [{
 "duration": 1.0,
 "texture": ExtResource("40_hurt1")

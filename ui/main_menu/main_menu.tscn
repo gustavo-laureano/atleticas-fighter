@@ -1,23 +1,29 @@
 [gd_scene format=3 uid="uid://bs0o1hsjl06og"]
 
 [ext_resource type="Script" uid="uid://be1ylmfgvqwj7" path="res://ui/main_menu/main_menu.gd" id="1_script"]
-[ext_resource type="FontFile" uid="uid://c2wnv3fbhyf7w" path="res://assets/fonts/pixelta/Pixelta.ttf" id="2_font"]
+[ext_resource type="FontFile" path="res://assets/fonts/press_start_2p/PressStart2P-Regular.ttf" id="2_font"]
+[ext_resource type="Texture2D" path="res://ui/main_menu/bg_main_menu.png" id="3_bg"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_title"]
 font = ExtResource("2_font")
-font_size = 120
-font_color = Color(1, 1, 1, 1)
+font_size = 84
+font_color = Color(1, 0.86, 0.15, 1)
 outline_size = 16
-outline_color = Color(0, 0, 0, 1)
-
-[sub_resource type="LabelSettings" id="LabelSettings_hint"]
-font = ExtResource("2_font")
-font_size = 32
-font_color = Color(0.6, 0.6, 0.65, 1)
+outline_color = Color(0.12, 0.02, 0.02, 1)
+shadow_size = 10
+shadow_color = Color(0.45, 0.03, 0.03, 1)
+shadow_offset = Vector2(8, 8)
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_btn"]
 
-[node name="MainMenu" type="Control"]
+[sub_resource type="LabelSettings" id="LabelSettings_hint"]
+font = ExtResource("2_font")
+font_size = 22
+font_color = Color(1, 1, 1, 1)
+outline_size = 8
+outline_color = Color(0, 0, 0, 1)
+
+[node name="MainMenu" type="Control" unique_id=2044818673]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -26,16 +32,18 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_script")
 
-[node name="Background" type="ColorRect" parent="."]
+[node name="Background" type="TextureRect" parent="." unique_id=1060828971]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0, 0, 0, 1)
+texture = ExtResource("3_bg")
+expand_mode = 1
+stretch_mode = 6
 
-[node name="Layout" type="VBoxContainer" parent="."]
+[node name="Layout" type="VBoxContainer" parent="." unique_id=848004530]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -48,32 +56,33 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_constants/separation = 24
 
-[node name="Title" type="Label" parent="Layout"]
+[node name="Title" type="Label" parent="Layout" unique_id=1562320144]
 layout_mode = 2
 text = "BATALHA DAS
 ATLETICAS"
 label_settings = SubResource("LabelSettings_title")
 horizontal_alignment = 1
 
-[node name="Menu" type="VBoxContainer" parent="Layout"]
+[node name="Menu" type="VBoxContainer" parent="Layout" unique_id=221098083]
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 3
 theme_override_constants/separation = 28
 alignment = 1
 
-[node name="ButtonPlay" type="Button" parent="Layout/Menu"]
+[node name="ButtonPlay" type="Button" parent="Layout/Menu" unique_id=133867986]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(700, 110)
 layout_mode = 2
 size_flags_horizontal = 4
-focus_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_colors/font_focus_color = Color(1, 0.8, 0.1, 1)
-theme_override_colors/font_pressed_color = Color(1, 0.8, 0.1, 1)
-theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_focus_color = Color(1, 0.85, 0.12, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.85, 0.12, 1)
+theme_override_colors/font_hover_color = Color(1, 0.92, 0.5, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 14
 theme_override_fonts/font = ExtResource("2_font")
-theme_override_font_sizes/font_size = 72
+theme_override_font_sizes/font_size = 52
 theme_override_styles/normal = SubResource("StyleBoxEmpty_btn")
 theme_override_styles/pressed = SubResource("StyleBoxEmpty_btn")
 theme_override_styles/hover = SubResource("StyleBoxEmpty_btn")
@@ -82,18 +91,19 @@ theme_override_styles/disabled = SubResource("StyleBoxEmpty_btn")
 theme_override_styles/focus = SubResource("StyleBoxEmpty_btn")
 text = "JOGAR"
 
-[node name="ButtonQuit" type="Button" parent="Layout/Menu"]
+[node name="ButtonQuit" type="Button" parent="Layout/Menu" unique_id=687206444]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(700, 110)
 layout_mode = 2
 size_flags_horizontal = 4
-focus_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_colors/font_focus_color = Color(1, 0.8, 0.1, 1)
-theme_override_colors/font_pressed_color = Color(1, 0.8, 0.1, 1)
-theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_colors/font_focus_color = Color(1, 0.85, 0.12, 1)
+theme_override_colors/font_pressed_color = Color(1, 0.85, 0.12, 1)
+theme_override_colors/font_hover_color = Color(1, 0.92, 0.5, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 14
 theme_override_fonts/font = ExtResource("2_font")
-theme_override_font_sizes/font_size = 72
+theme_override_font_sizes/font_size = 52
 theme_override_styles/normal = SubResource("StyleBoxEmpty_btn")
 theme_override_styles/pressed = SubResource("StyleBoxEmpty_btn")
 theme_override_styles/hover = SubResource("StyleBoxEmpty_btn")
@@ -102,7 +112,7 @@ theme_override_styles/disabled = SubResource("StyleBoxEmpty_btn")
 theme_override_styles/focus = SubResource("StyleBoxEmpty_btn")
 text = "SAIR"
 
-[node name="Hint" type="Label" parent="Layout"]
+[node name="Hint" type="Label" parent="Layout" unique_id=1142308617]
 layout_mode = 2
 text = "SETAS ou WASD: escolher    ENTER: confirmar"
 label_settings = SubResource("LabelSettings_hint")

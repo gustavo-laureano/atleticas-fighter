@@ -4,19 +4,65 @@
 [ext_resource type="Script" uid="uid://ck4u8ryvawmx1" path="res://core/characters/character_data.gd" id="2_data"]
 [ext_resource type="Resource" uid="uid://dbilu2qvx3urm" path="res://characters/crocks/crocks_data.tres" id="3_crocks"]
 [ext_resource type="Resource" uid="uid://cdckfbk1plknd" path="res://characters/bravios/bravios_data.tres" id="4_p1m5t"]
-[ext_resource type="FontFile" uid="uid://c2wnv3fbhyf7w" path="res://assets/fonts/pixelta/Pixelta.ttf" id="4_ulchu"]
+[ext_resource type="FontFile" path="res://assets/fonts/press_start_2p/PressStart2P-Regular.ttf" id="4_ulchu"]
+[ext_resource type="Texture2D" path="res://ui/character_selection/bg_character_select.png" id="5_bg"]
 
-[sub_resource type="LabelSettings" id="LabelSettings_hgjhj"]
+[sub_resource type="LabelSettings" id="LabelSettings_title"]
 font = ExtResource("4_ulchu")
-font_size = 194
+font_size = 48
+font_color = Color(1, 0.86, 0.15, 1)
+outline_size = 12
+outline_color = Color(0.12, 0.02, 0.02, 1)
+shadow_size = 8
+shadow_color = Color(0.45, 0.03, 0.03, 1)
+shadow_offset = Vector2(6, 6)
 
-[sub_resource type="LabelSettings" id="LabelSettings_avect"]
+[sub_resource type="LabelSettings" id="LabelSettings_vs"]
 font = ExtResource("4_ulchu")
-font_size = 58
+font_size = 64
+font_color = Color(1, 0.78, 0.1, 1)
+outline_size = 12
+outline_color = Color(0.15, 0.02, 0.02, 1)
+shadow_size = 8
+shadow_color = Color(0.5, 0.04, 0.04, 1)
+shadow_offset = Vector2(6, 6)
 
-[sub_resource type="LabelSettings" id="LabelSettings_e2r5q"]
+[sub_resource type="LabelSettings" id="LabelSettings_p1"]
 font = ExtResource("4_ulchu")
-font_size = 32
+font_size = 34
+font_color = Color(0.35, 0.85, 1, 1)
+outline_size = 10
+outline_color = Color(0, 0, 0, 1)
+shadow_size = 6
+shadow_color = Color(0.05, 0.15, 0.35, 1)
+shadow_offset = Vector2(4, 4)
+
+[sub_resource type="LabelSettings" id="LabelSettings_p2"]
+font = ExtResource("4_ulchu")
+font_size = 34
+font_color = Color(1, 0.38, 0.42, 1)
+outline_size = 10
+outline_color = Color(0, 0, 0, 1)
+shadow_size = 6
+shadow_color = Color(0.35, 0.05, 0.05, 1)
+shadow_offset = Vector2(4, 4)
+
+[sub_resource type="LabelSettings" id="LabelSettings_name"]
+font = ExtResource("4_ulchu")
+font_size = 38
+font_color = Color(1, 0.88, 0.2, 1)
+outline_size = 10
+outline_color = Color(0, 0, 0, 1)
+shadow_size = 6
+shadow_color = Color(0.45, 0.04, 0.04, 1)
+shadow_offset = Vector2(4, 4)
+
+[sub_resource type="LabelSettings" id="LabelSettings_hint"]
+font = ExtResource("4_ulchu")
+font_size = 18
+font_color = Color(1, 1, 1, 1)
+outline_size = 6
+outline_color = Color(0, 0, 0, 1)
 
 [node name="CharacterSelection" type="Control" unique_id=1357196298]
 layout_mode = 3
@@ -28,63 +74,134 @@ grow_vertical = 2
 script = ExtResource("1_script")
 characters = Array[ExtResource("2_data")]([ExtResource("3_crocks"), ExtResource("4_p1m5t")])
 
-[node name="Background" type="ColorRect" parent="." unique_id=1392226147]
+[node name="Background" type="TextureRect" parent="." unique_id=1392226147]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0, 0, 0, 1)
+texture = ExtResource("5_bg")
+expand_mode = 1
+stretch_mode = 6
 
 [node name="Layout" type="VBoxContainer" parent="." unique_id=461272987]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 40.0
-offset_top = 32.0
-offset_right = -40.0
-offset_bottom = -32.0
+offset_left = 18.0
+offset_top = 14.0
+offset_right = -18.0
+offset_bottom = -8.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/separation = 20
+theme_override_constants/separation = 0
 
 [node name="Title" type="Label" parent="Layout" unique_id=1827291185]
 layout_mode = 2
-theme_override_font_sizes/font_size = 40
-text = "ESCOLHA SEU LUTADOR"
-label_settings = SubResource("LabelSettings_hgjhj")
+text = "JOGADOR 1, ESCOLHA!"
+label_settings = SubResource("LabelSettings_title")
 horizontal_alignment = 1
 
-[node name="PreviewPortrait" type="TextureRect" parent="Layout" unique_id=1429731288]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 240)
+[node name="ArenaRow" type="HBoxContainer" parent="Layout"]
 layout_mode = 2
 size_flags_vertical = 3
-expand_mode = 3
+theme_override_constants/separation = 16
+
+[node name="P1Column" type="VBoxContainer" parent="Layout/ArenaRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+alignment = 2
+
+[node name="P1Tag" type="Label" parent="Layout/ArenaRow/P1Column"]
+layout_mode = 2
+text = "1P"
+label_settings = SubResource("LabelSettings_p1")
+horizontal_alignment = 0
+
+[node name="P1Portrait" type="TextureRect" parent="Layout/ArenaRow/P1Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(430, 430)
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 8
+texture_filter = 1
+expand_mode = 1
 stretch_mode = 5
 
-[node name="PreviewName" type="Label" parent="Layout" unique_id=1427130511]
-unique_name_in_owner = true
+[node name="CenterColumn" type="VBoxContainer" parent="Layout/ArenaRow"]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.8, 0.1, 1)
-theme_override_font_sizes/font_size = 32
-label_settings = SubResource("LabelSettings_avect")
+size_flags_horizontal = 4
+theme_override_constants/separation = 20
+alignment = 1
+
+[node name="VSLabel" type="Label" parent="Layout/ArenaRow/CenterColumn"]
+layout_mode = 2
+text = "VS"
+label_settings = SubResource("LabelSettings_vs")
 horizontal_alignment = 1
 
-[node name="Grid" type="GridContainer" parent="Layout" unique_id=657157542]
+[node name="Grid" type="GridContainer" parent="Layout/ArenaRow/CenterColumn" unique_id=657157542]
 unique_name_in_owner = true
 propagate_maximum_size = false
 layout_mode = 2
 size_flags_horizontal = 4
-theme_override_constants/h_separation = 12
-theme_override_constants/v_separation = 12
-columns = 6
+theme_override_constants/h_separation = 14
+theme_override_constants/v_separation = 14
+columns = 4
 
-[node name="Hint" type="Label" parent="Layout" unique_id=1808605117]
+[node name="P2Column" type="VBoxContainer" parent="Layout/ArenaRow"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.6, 0.6, 0.65, 1)
-text = "SETAS ou WASD: escolher    ENTER: confirmar    ESC: voltar"
-label_settings = SubResource("LabelSettings_e2r5q")
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+alignment = 2
+
+[node name="P2Tag" type="Label" parent="Layout/ArenaRow/P2Column"]
+layout_mode = 2
+text = "2P"
+label_settings = SubResource("LabelSettings_p2")
+horizontal_alignment = 2
+
+[node name="P2Portrait" type="TextureRect" parent="Layout/ArenaRow/P2Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(430, 430)
+layout_mode = 2
+size_flags_horizontal = 8
+size_flags_vertical = 8
+texture_filter = 1
+expand_mode = 1
+stretch_mode = 5
+flip_h = true
+
+[node name="BottomBar" type="HBoxContainer" parent="Layout"]
+custom_minimum_size = Vector2(0, 68)
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="P1Name" type="Label" parent="Layout/BottomBar"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "---"
+label_settings = SubResource("LabelSettings_name")
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Hint" type="Label" parent="Layout/BottomBar" unique_id=1808605117]
+layout_mode = 2
+text = "WASD/SETAS: escolher | ENTER: ok | ESC: voltar"
+label_settings = SubResource("LabelSettings_hint")
 horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="P2Name" type="Label" parent="Layout/BottomBar"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "---"
+label_settings = SubResource("LabelSettings_name")
+horizontal_alignment = 2
+vertical_alignment = 1

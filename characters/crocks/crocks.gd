@@ -102,18 +102,32 @@ func _physics_process(delta: float) -> void:
 				_start_combo_attack()
 		if not is_attacking and not is_recovering() and consume_buffered_attack():
 			_start_combo_attack()
+	elif attack_pressed and not is_attacking and not is_recovering() and not is_blocking():
+		_start_air_attack()
 
 	# No começo do golpe ainda dá para virar (bater para trás sem travar).
 	if is_attacking and sprite.animation != SPECIAL_ANIMATION and can_turn_now():
 		face_direction(direction)
 
 	# Golpeando ou se recuperando: fica parado, segurando a pose do golpe
-	# (só o avanço do início do golpe move o lutador).
+	# (só o avanço do início do golpe move o lutador). No ar mantém o impulso.
 	if is_attacking or is_recovering():
-		velocity.x = _special_vx if _special_moving else lunge_velocity()
+		update_block(false)
+		if _special_moving:
+			velocity.x = _special_vx
+		elif is_on_floor():
+			velocity.x = lunge_velocity()
 		if not is_attacking and is_hurt():
 			play_animation(&"hurt")
 		slide_with_knockback()
+		return
+
+	if update_block(Input.is_action_pressed(action("block"))):
+		face_direction(direction)
+		if is_on_floor():
+			move_horizontal(0.0, SPEED, delta)
+		slide_with_knockback()
+		play_animation(&"crouch_block" if is_sneaking else &"block")
 		return
 
 	if is_on_floor():
@@ -138,6 +152,14 @@ func _start_sneak_attack() -> void:
 	velocity.x = 0
 	face_direction(Input.get_axis(action("left"), action("right")))
 	await play_attack(&"sneak-attack", [], ATTACK_DURATION, -1, true)
+	is_attacking = false
+
+
+func _start_air_attack() -> void:
+	_reset_combo()
+	is_attacking = true
+	face_direction(Input.get_axis(action("left"), action("right")))
+	await play_attack(&"air_attack", [], ATTACK_DURATION)
 	is_attacking = false
 
 

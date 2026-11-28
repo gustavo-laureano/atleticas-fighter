@@ -91,6 +91,13 @@ const PASS_PUSH_SPEED := 450.0
 const SPECIAL_MAX := 100
 const SPECIAL_GAIN_ON_HIT := 15
 const SPECIAL_GAIN_ON_DAMAGE := 10
+const SPECIAL_GAIN_ON_BLOCK := 5
+# Defesa (block): reduz o dano recebido (chip damage), evita a pose de dano
+# ("hurt") e empurra levemente quem defendeu (blockstun).
+const BLOCK_DAMAGE_FACTOR := 0.2
+const BLOCK_KNOCKBACK_FACTOR := 0.4
+const BLOCK_PUSHBACK := 250.0
+const BLOCK_STUN_TIME := 0.14
 # Quanto tempo a pose de aterrissagem ("land") aparece ao tocar o chão.
 # Quanto tempo a pose de dano ("hurt") fica na tela ao apanhar.
 const HURT_TIME := 0.25
@@ -152,6 +159,8 @@ var _lunge_until_ms := 0
 # Postura atual (agachado ou não) e até quando ela está travada.
 var _crouching := false
 var _crouch_locked_until_ms := 0
+var _blocking := false
+var _blockstun_until_ms := 0
 var _was_on_floor := true
 var _land_until_ms := 0
 var _aura: AnimatedSprite2D
@@ -189,6 +198,16 @@ func action(action_name: String) -> String:
 
 func take_damage(amount: int) -> void:
 	if amount <= 0 or current_health <= 0:
+		return
+	if is_blocking():
+		var chip := maxi(1, roundi(amount * BLOCK_DAMAGE_FACTOR))
+		_set_health(current_health - chip)
+		gain_special(SPECIAL_GAIN_ON_BLOCK)
+		# Pisca azul claro para mostrar que defendeu o golpe.
+		sprite.modulate = Color(0.55, 0.85, 1.0)
+		create_tween().tween_property(sprite, "modulate", Color.WHITE, 0.15)
+		if current_health > 0:
+			_blockstun_until_ms = Time.get_ticks_msec() + roundi(BLOCK_STUN_TIME * 1000.0)
 		return
 	_set_health(current_health - amount)
 	gain_special(SPECIAL_GAIN_ON_DAMAGE)
@@ -451,6 +470,20 @@ func is_crouching() -> bool:
 	return _crouching
 
 
+func is_blocking() -> bool:
+	return _blocking
+
+
+func update_block(wants_to_block: bool) -> bool:
+	if current_health <= 0:
+		_blocking = false
+	elif Time.get_ticks_msec() < _blockstun_until_ms:
+		_blocking = true
+	else:
+		_blocking = wants_to_block and sprite.sprite_frames.has_animation(&"block")
+	return _blocking
+
+
 # Retângulo do corpo físico no mundo (o CollisionShape2D).
 func _body_rect() -> Rect2:
 	var size := (hitbox.shape as RectangleShape2D).size
@@ -556,15 +589,17 @@ func _check_hits() -> void:
 # `knockback` > 0 empurra o alvo nessa velocidade (px/s), para longe de quem
 # acertou, ou para o lado de `direction` (-1/+1) se ele for informado.
 func hit(target: Fighter, damage: int, knockback := 0.0, direction := 0.0) -> void:
+	var blocked := target.is_blocking()
 	target.take_damage(damage)
-	gain_special(SPECIAL_GAIN_ON_HIT)
-	if knockback > 0.0 and target.current_health > 0:
+	gain_special(SPECIAL_GAIN_ON_HIT / 2 if blocked else SPECIAL_GAIN_ON_HIT)
+	var final_kb := maxf(knockback * BLOCK_KNOCKBACK_FACTOR, BLOCK_PUSHBACK) if blocked else knockback
+	if final_kb > 0.0 and target.current_health > 0:
 		var push := direction
 		if push == 0.0:
 			push = signf(target.global_position.x - global_position.x)
 		if push == 0.0:
 			push = -1.0 if sprite.flip_h else 1.0
-		target.apply_knockback(push, knockback)
+		target.apply_knockback(push, final_kb)
 
 
 func _apply_standard_size() -> void:

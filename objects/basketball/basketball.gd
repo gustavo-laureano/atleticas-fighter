@@ -9,7 +9,8 @@ const BALL_TEXTURE := preload("res://objects/bola_basquete/bola_basquete.png")
 const TRAIL_TEXTURE := preload("res://objects/bola_basquete/fogo_rastro.png")
 const BLAST_TEXTURE := preload("res://objects/bola_basquete/fogo_explosao.png")
 
-const RADIUS := 37.0
+const RADIUS := 60.0
+const HITBOX_RADIUS := 70.0
 const SPEED := 1100.0
 const SPIN := 10.0
 const MAX_DISTANCE := 2200.0
@@ -53,7 +54,7 @@ func _ready() -> void:
 	collision_mask = Fighter.HURTBOX_LAYER
 	var shape := CollisionShape2D.new()
 	var circle := CircleShape2D.new()
-	circle.radius = RADIUS
+	circle.radius = HITBOX_RADIUS
 	shape.shape = circle
 	add_child(shape)
 	area_entered.connect(_on_area_entered)

@@ -1,0 +1,175 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/stage_selection/stage_selection.gd" id="1_script"]
+[ext_resource type="FontFile" path="res://assets/fonts/press_start_2p/PressStart2P-Regular.ttf" id="2_font"]
+[ext_resource type="Texture2D" path="res://ui/stage_selection/bg_stage_select.png" id="3_bg"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_title"]
+font = ExtResource("2_font")
+font_size = 44
+font_color = Color(1, 0.86, 0.15, 1)
+outline_size = 10
+outline_color = Color(0.12, 0.02, 0.02, 1)
+shadow_size = 6
+shadow_color = Color(0.45, 0.03, 0.03, 1)
+shadow_offset = Vector2(5, 5)
+
+[sub_resource type="LabelSettings" id="LabelSettings_arrow"]
+font = ExtResource("2_font")
+font_size = 58
+font_color = Color(1, 0.86, 0.15, 1)
+outline_size = 10
+outline_color = Color(0, 0, 0, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_name"]
+font = ExtResource("2_font")
+font_size = 38
+font_color = Color(1, 0.88, 0.2, 1)
+outline_size = 10
+outline_color = Color(0, 0, 0, 1)
+shadow_size = 6
+shadow_color = Color(0.45, 0.04, 0.04, 1)
+shadow_offset = Vector2(4, 4)
+
+[sub_resource type="LabelSettings" id="LabelSettings_hint"]
+font = ExtResource("2_font")
+font_size = 20
+font_color = Color(1, 1, 1, 1)
+outline_size = 8
+outline_color = Color(0, 0, 0, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_selected"]
+bg_color = Color(0.08, 0.04, 0.04, 0.85)
+border_width_left = 6
+border_width_top = 6
+border_width_right = 6
+border_width_bottom = 6
+border_color = Color(1, 0.86, 0.15, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_side"]
+bg_color = Color(0.08, 0.04, 0.04, 0.65)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.4, 0.35, 0.35, 0.8)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[node name="StageSelection" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_script")
+
+[node name="Background" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("3_bg")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Layout" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 48.0
+offset_top = 12.0
+offset_right = -48.0
+offset_bottom = -20.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 14
+
+[node name="Title" type="Label" parent="Layout"]
+layout_mode = 2
+text = "ESCOLHA O MAPA"
+label_settings = SubResource("LabelSettings_title")
+horizontal_alignment = 1
+
+[node name="MapSpacer" type="Control" parent="Layout"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="StageName" type="Label" parent="Layout"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "UEMG - ENTRADA"
+label_settings = SubResource("LabelSettings_name")
+horizontal_alignment = 1
+
+[node name="CarouselRow" type="HBoxContainer" parent="Layout"]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/separation = 28
+alignment = 1
+
+[node name="LeftArrow" type="Label" parent="Layout/CarouselRow"]
+layout_mode = 2
+text = "<"
+label_settings = SubResource("LabelSettings_arrow")
+vertical_alignment = 1
+
+[node name="PrevFrame" type="PanelContainer" parent="Layout/CarouselRow"]
+modulate = Color(0.65, 0.65, 0.65, 0.8)
+custom_minimum_size = Vector2(300, 175)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("StyleBoxFlat_side")
+
+[node name="PrevCard" type="TextureRect" parent="Layout/CarouselRow/PrevFrame"]
+unique_name_in_owner = true
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 6
+
+[node name="CenterFrame" type="PanelContainer" parent="Layout/CarouselRow"]
+custom_minimum_size = Vector2(460, 260)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("StyleBoxFlat_selected")
+
+[node name="CenterCard" type="TextureRect" parent="Layout/CarouselRow/CenterFrame"]
+unique_name_in_owner = true
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 6
+
+[node name="NextFrame" type="PanelContainer" parent="Layout/CarouselRow"]
+modulate = Color(0.65, 0.65, 0.65, 0.8)
+custom_minimum_size = Vector2(300, 175)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("StyleBoxFlat_side")
+
+[node name="NextCard" type="TextureRect" parent="Layout/CarouselRow/NextFrame"]
+unique_name_in_owner = true
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 6
+
+[node name="RightArrow" type="Label" parent="Layout/CarouselRow"]
+layout_mode = 2
+text = ">"
+label_settings = SubResource("LabelSettings_arrow")
+vertical_alignment = 1
+
+[node name="Hint" type="Label" parent="Layout"]
+layout_mode = 2
+text = "SETAS ou WASD: girar carrossel    ENTER: confirmar    ESC: voltar"
+label_settings = SubResource("LabelSettings_hint")
+horizontal_alignment = 1
