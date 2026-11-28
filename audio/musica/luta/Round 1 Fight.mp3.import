@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://duesygj1cl8d6"
+path="res://.godot/imported/Round 1 Fight.mp3-7c120e8c9179c8de610b0505c476273d.mp3str"
+
+[deps]
+
+source_file="res://audio/musica/luta/Round 1 Fight.mp3"
+dest_files=["res://.godot/imported/Round 1 Fight.mp3-7c120e8c9179c8de610b0505c476273d.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

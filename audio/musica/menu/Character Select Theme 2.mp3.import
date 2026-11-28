@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://1rabh4ri25lx"
+path="res://.godot/imported/Character Select Theme 2.mp3-0e759bbd0a05772f44107a42cc30a7c5.mp3str"
+
+[deps]
+
+source_file="res://audio/musica/menu/Character Select Theme 2.mp3"
+dest_files=["res://.godot/imported/Character Select Theme 2.mp3-0e759bbd0a05772f44107a42cc30a7c5.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4
