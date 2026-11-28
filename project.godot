@@ -18,6 +18,7 @@ config/icon="res://assets/icon/icon.svg"
 [autoload]
 
 GameState="*res://core/game_state.gd"
+Music="*res://core/music.gd"
 
 [display]
 

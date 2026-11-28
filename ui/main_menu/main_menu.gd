@@ -13,6 +13,7 @@ var _labels: Dictionary = {}
 
 
 func _ready() -> void:
+	Music.play_menu()
 	for button in [button_play, button_quit]:
 		_labels[button] = button.text
 		button.focus_entered.connect(_on_button_focus_changed.bind(button, true))

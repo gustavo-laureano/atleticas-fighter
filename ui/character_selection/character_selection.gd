@@ -33,6 +33,7 @@ func _ready() -> void:
 	_build_slots()
 	if Engine.is_editor_hint():
 		return
+	Music.play_menu()
 	_update_title()
 	if grid.get_child_count() > 0:
 		grid.get_child(0).grab_focus()

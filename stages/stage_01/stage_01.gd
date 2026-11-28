@@ -30,4 +30,7 @@ func _ready() -> void:
 		player.sprite.flip_h = player.player_id == 2
 
 	# Começa a luta: toca o áudio FIGHT e mostra "FIGHT!" na tela.
-	add_child(FightIntro.new())
+	# A música da luta entra quando o FIGHT termina.
+	var intro := FightIntro.new()
+	intro.tree_exited.connect(Music.play_fight)
+	add_child(intro)
