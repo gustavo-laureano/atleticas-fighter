@@ -7,7 +7,7 @@ extends CanvasLayer
 # laranja atrás, e depois some.
 # Uso (na fase): add_child(FightIntro.new())
 
-const SOUND: AudioStream = preload("res://FIGHT_vorbis.ogg")
+const SOUND: AudioStream = preload("res://audio/efeitos/FIGHT_vorbis.ogg")
 const PIXEL_FONT: FontFile = preload("res://assets/fonts/pixelta/Pixelta.ttf")
 const TEXT := "FIGHT!"
 const FONT_SIZE := 260
