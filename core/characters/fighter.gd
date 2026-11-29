@@ -27,8 +27,18 @@ signal died
 
 # Altura do lutador na tela (1080 px de tela). HITBOX_SIZE é o corpo físico e
 # deve acompanhar: ~64% do BODY_HEIGHT de altura, 30% de largura.
-const BODY_HEIGHT := 400.0
-const HITBOX_SIZE := Vector2(120, 256)
+const BODY_HEIGHT := 480.0
+const HITBOX_SIZE := Vector2(144, 307)
+# Altura TOTAL dos dois pulos: a de passar por cima de um lutador (BODY_HEIGHT)
+# com 20 px de folga. O 2º pulo sai com AIR_JUMP_FACTOR (0.6) da velocidade do
+# 1º e sobe ~36% da altura dele, então o 1º sobe ~368 px:
+# JUMP_VELOCITY = -sqrt(2 * 980 * GRAVITY_SCALE * 368) ~= -1139 (gravidade padrão do Godot 2D).
+const JUMP_HEIGHT := BODY_HEIGHT + 20.0
+# Recuo defendendo: nos primeiros BLOCK_SLOW_TIME segundos segurando para trás
+# o lutador anda devagar (BLOCK_WALK_SPEED px/s); depois volta à velocidade normal.
+const BLOCK_WALK_SPEED := 110.0
+const BLOCK_SLOW_TIME := 0.25
+var _back_block_started_ms := -1
 # Gravidade dos lutadores (multiplica a do projeto). Maior = pulo mais rápido,
 # menos "flutuando". O pulo precisa subir mais que BODY_HEIGHT para passar por
 # cima do outro.
@@ -482,6 +492,37 @@ func update_block(wants_to_block: bool) -> bool:
 	else:
 		_blocking = wants_to_block and sprite.sprite_frames.has_animation(&"block")
 	return _blocking
+
+
+# Lado em que está o adversário: -1 (esquerda) ou +1 (direita). Sem adversário
+# (ou os dois no mesmo ponto), usa o lado para onde o lutador olha.
+func opponent_side() -> float:
+	for node in get_tree().get_nodes_in_group("fighters"):
+		var other := node as Fighter
+		if other != null and other != self and other.current_health > 0:
+			var dx := other.global_position.x - global_position.x
+			if dx != 0.0:
+				return signf(dx)
+	return -1.0 if sprite.flip_h else 1.0
+
+
+# Tekken 8: segurar para trás também defende. "Para trás" é o lado oposto ao
+# adversário (não ao que o lutador olha), então virar para o adversário que
+# pulou para o outro lado continua funcionando. direction = Input.get_axis.
+func is_holding_back(direction: float) -> bool:
+	return direction == -opponent_side()
+
+
+# Velocidade do recuo defendendo. Chame todo frame; quando `holding` for false o
+# contador zera, então a próxima vez que segurar para trás começa devagar de novo.
+func back_block_speed(holding: bool, walk_speed: float) -> float:
+	if not holding:
+		_back_block_started_ms = -1
+		return walk_speed
+	if _back_block_started_ms < 0:
+		_back_block_started_ms = Time.get_ticks_msec()
+	var elapsed := (Time.get_ticks_msec() - _back_block_started_ms) / 1000.0
+	return BLOCK_WALK_SPEED if elapsed < BLOCK_SLOW_TIME else walk_speed
 
 
 # Retângulo do corpo físico no mundo (o CollisionShape2D).

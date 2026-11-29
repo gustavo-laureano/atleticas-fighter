@@ -2,13 +2,13 @@ class_name FightIntro
 extends CanvasLayer
 
 # Anúncio do início da luta: toca o áudio FIGHT e mostra "FIGHT!" na fonte do
-# jogo (Pixelta), vermelho com contorno e sombra pretos. O texto "bate" na tela
+# jogo (Daydream 3), vermelho com contorno e sombra pretos. O texto "bate" na tela
 # (cresce além do tamanho, assenta), com flash branco, tremida e um brilho
 # laranja atrás, e depois some.
 # Uso (na fase): add_child(FightIntro.new())
 
 const SOUND: AudioStream = preload("res://FIGHT_vorbis.ogg")
-const PIXEL_FONT: FontFile = preload("res://assets/fonts/pixelta/Pixelta.ttf")
+const PIXEL_FONT: Font = preload("res://assets/fonts/daydream_3/daydream_3.tres")
 const TEXT := "FIGHT!"
 const FONT_SIZE := 260
 const COLOR := Color(0.92, 0.06, 0.05)
@@ -95,8 +95,8 @@ func _make_label(color: Color, outlined: bool) -> Label:
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	# A Pixelta pode não ter o "!": usa a fonte padrão só para os caracteres que faltam.
-	var font := PIXEL_FONT.duplicate() as FontFile
+	# A fonte pode não ter algum caractere: usa a fonte padrão só para os que faltam.
+	var font := PIXEL_FONT.duplicate() as Font
 	font.fallbacks = [ThemeDB.fallback_font]
 	label.add_theme_font_override("font", font)
 	label.add_theme_font_size_override("font_size", FONT_SIZE)

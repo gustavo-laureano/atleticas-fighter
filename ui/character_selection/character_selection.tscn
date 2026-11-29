@@ -4,8 +4,9 @@
 [ext_resource type="Script" uid="uid://ck4u8ryvawmx1" path="res://core/characters/character_data.gd" id="2_data"]
 [ext_resource type="Resource" uid="uid://dbilu2qvx3urm" path="res://characters/crocks/crocks_data.tres" id="3_crocks"]
 [ext_resource type="Resource" uid="uid://cdckfbk1plknd" path="res://characters/bravios/bravios_data.tres" id="4_p1m5t"]
-[ext_resource type="FontFile" path="res://assets/fonts/press_start_2p/PressStart2P-Regular.ttf" id="4_ulchu"]
+[ext_resource type="FontVariation" path="res://assets/fonts/daydream_3/daydream_3.tres" id="4_ulchu"]
 [ext_resource type="Texture2D" path="res://ui/character_selection/bg_character_select.png" id="5_bg"]
+[ext_resource type="Texture2D" path="res://ui/character_selection/chanfro_overlay.png" id="6_chanfro"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_title"]
 font = ExtResource("4_ulchu")
@@ -85,6 +86,52 @@ texture = ExtResource("5_bg")
 expand_mode = 1
 stretch_mode = 6
 
+[node name="P1Portrait" type="TextureRect" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_top = -551.0
+offset_right = 473.0
+offset_bottom = -78.0
+grow_vertical = 0
+custom_minimum_size = Vector2(473, 473)
+texture_filter = 1
+expand_mode = 1
+stretch_mode = 5
+
+[node name="P2Portrait" type="TextureRect" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -473.0
+offset_top = -551.0
+offset_bottom = -78.0
+grow_horizontal = 0
+grow_vertical = 0
+custom_minimum_size = Vector2(473, 473)
+texture_filter = 1
+expand_mode = 1
+stretch_mode = 5
+flip_h = true
+
+[node name="ChanfroOverlay" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("6_chanfro")
+expand_mode = 1
+stretch_mode = 6
+
 [node name="Layout" type="VBoxContainer" parent="." unique_id=461272987]
 layout_mode = 1
 anchors_preset = 15
@@ -121,16 +168,6 @@ text = "1P"
 label_settings = SubResource("LabelSettings_p1")
 horizontal_alignment = 0
 
-[node name="P1Portrait" type="TextureRect" parent="Layout/ArenaRow/P1Column"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(430, 430)
-layout_mode = 2
-size_flags_horizontal = 0
-size_flags_vertical = 8
-texture_filter = 1
-expand_mode = 1
-stretch_mode = 5
-
 [node name="CenterColumn" type="VBoxContainer" parent="Layout/ArenaRow"]
 layout_mode = 2
 size_flags_horizontal = 4
@@ -163,17 +200,6 @@ layout_mode = 2
 text = "2P"
 label_settings = SubResource("LabelSettings_p2")
 horizontal_alignment = 2
-
-[node name="P2Portrait" type="TextureRect" parent="Layout/ArenaRow/P2Column"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(430, 430)
-layout_mode = 2
-size_flags_horizontal = 8
-size_flags_vertical = 8
-texture_filter = 1
-expand_mode = 1
-stretch_mode = 5
-flip_h = true
 
 [node name="BottomBar" type="HBoxContainer" parent="Layout"]
 custom_minimum_size = Vector2(0, 68)

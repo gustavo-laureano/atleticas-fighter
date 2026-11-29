@@ -6,7 +6,7 @@ extends Fighter
 
 const SPEED := 300.0
 # Com GRAVITY_SCALE 1.8 sobe ~440 px (mais que o corpo, de 400): dá para passar por cima.
-const JUMP_VELOCITY := -1250.0
+const JUMP_VELOCITY := -1139.0  # 1º pulo; os dois somam Fighter.JUMP_HEIGHT
 const MAX_JUMPS := 2
 const COMBO_WINDOW_MS := 450
 # A animação "combo" tem os 3 golpes nos frames 0, 1 e 2 (soco, chute, soco).
@@ -20,12 +20,9 @@ const COMBO_LUNGE := [20.0, 16.0, 28.0]
 # 0 preparação, 1 boca expandida (as duas com a aura), 2 salto, 3 mordida no ar,
 # 4 aterrissagem, 5 recuperação agachado, 6 ataque aberto, 7 fechando a boca.
 const SPECIAL_ANIMATION := &"special"
-# Dano da mordida do salto e da mordida final.
+# Dano e empurrão (px/s) da mordida do salto (anda ~105 px; ver KNOCKBACK_TIME).
 const SPECIAL_DAMAGE_LEAP := 20
-const SPECIAL_DAMAGE_FINAL := 10
-# Empurrão (px/s) de cada mordida (anda ~105 e ~150 px; ver KNOCKBACK_TIME).
 const SPECIAL_KNOCKBACK_LEAP := 700.0
-const SPECIAL_KNOCKBACK_FINAL := 1000.0
 const SPECIAL_WINDUP := 0.4         # frames 0 e 1, em segundos
 const SPECIAL_LEAP_JUMP := -520.0   # impulso vertical do salto (sobe ~80 px)
 # O salto mira o adversário: pousa SPECIAL_STOP_GAP px antes dele, e anda no
@@ -36,8 +33,6 @@ const SPECIAL_MAX_DISTANCE := 800.0
 const SPECIAL_DEFAULT_DISTANCE := 450.0
 const SPECIAL_LAND_TIME := 0.10     # frame 4
 const SPECIAL_RECOVER_TIME := 0.12  # frame 5
-const SPECIAL_FINAL_TIME := 0.14    # frames 6 e 7 (cada um)
-const SPECIAL_FINAL_LUNGE := 70.0   # avanço da mordida final, em px
 
 var jump_count := MAX_JUMPS
 var is_sneaking := false
@@ -122,10 +117,16 @@ func _physics_process(delta: float) -> void:
 		slide_with_knockback()
 		return
 
-	if update_block(Input.is_action_pressed(action("block"))):
-		face_direction(direction)
+	# Defende com o botão de defesa ou segurando para trás (no chão). Segurando
+	# para trás recua devagar e continua de frente para o adversário.
+	var holding_back := is_on_floor() and is_holding_back(direction)
+	var back_speed := back_block_speed(holding_back, SPEED)
+	# Pulo tem prioridade sobre a defesa: senão, segurando para trás, o pulo nunca sai.
+	if update_block((Input.is_action_pressed(action("block")) or holding_back) and not has_jump_buffered()):
+		if not holding_back:
+			face_direction(direction)
 		if is_on_floor():
-			move_horizontal(0.0, SPEED, delta)
+			move_horizontal(direction if holding_back else 0.0, back_speed, delta)
 		slide_with_knockback()
 		play_animation(&"crouch_block" if is_sneaking else &"block")
 		return
@@ -185,13 +186,7 @@ func _start_special() -> void:
 	await _show_special_frame(5, SPECIAL_RECOVER_TIME)
 	if current_health <= 0:
 		return
-	# Mordida final: avança um pouco com a boca aberta e fecha.
-	begin_attack(SPECIAL_DAMAGE_FINAL, false, SPECIAL_KNOCKBACK_FINAL)
-	_special_hit_active = true
-	start_lunge(SPECIAL_FINAL_LUNGE)
-	await _show_special_frame(6, SPECIAL_FINAL_TIME)
-	await _show_special_frame(7, SPECIAL_FINAL_TIME)
-	_special_hit_active = false
+	# Só uma mordida: a do salto. Sem mordida final.
 	hide_aura()
 	is_attacking = false
 	start_recovery(ATTACK_RECOVERY)

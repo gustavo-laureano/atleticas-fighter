@@ -21,6 +21,8 @@ var _index := 0
 
 
 func _ready() -> void:
+	# A música continua tocando quando o jogo está pausado (tela de fim de luta).
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	_player = AudioStreamPlayer.new()
 	_player.volume_db = VOLUME_DB
 	add_child(_player)

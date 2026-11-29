@@ -8,8 +8,11 @@ extends Control
 
 signal time_up
 
-const FONT := preload("res://assets/fonts/pixelta/Pixelta.ttf")
+# Fonte do texto e a mesma com contorno (stroke) já embutido na variação.
+const FONT := preload("res://assets/fonts/daydream_3/daydream_3.tres")
+const STROKE := preload("res://assets/fonts/daydream_3/daydream_3_stroke.tres")
 const ROUND_TIME := 99
+const MIN_TEXT_SIZE := 18
 
 # Medidas em px da tela (viewport 1920 x 1080).
 const MARGIN := Vector2(36, 26)
@@ -124,9 +127,11 @@ func _draw_side(index: int, center: float) -> void:
 		_draw_face(_faces[index], face_rect, right_side)
 
 	# Nome embaixo do rosto.
-	var name_pos := Vector2(face_rect.position.x - 40, face_rect.end.y + 34)
-	draw_string_outline(FONT, name_pos, _names[index], HORIZONTAL_ALIGNMENT_CENTER, FACE_SIZE + 80, 32, 8, COLOR_OUTLINE)
-	draw_string(FONT, name_pos, _names[index], HORIZONTAL_ALIGNMENT_CENTER, FACE_SIZE + 80, 32, Color.WHITE)
+	# Centralizado embaixo do rosto, sem sair da tela (vai até 20 px além do quadro).
+	var name_width := FACE_SIZE + 40.0
+	var name_pos := Vector2(face_rect.position.x - 20, face_rect.end.y + 34)
+	var name_size := _fit_size(_names[index], name_width, 32)
+	draw_string(STROKE, name_pos, _names[index], HORIZONTAL_ALIGNMENT_CENTER, name_width, name_size, Color.WHITE)
 
 	# Barra: vai do rosto até perto da caixa KO. A vida perdida some do lado do
 	# centro, como na referência.
@@ -158,8 +163,17 @@ func _draw_special(index: int, life_bar: Rect2, right_side: bool) -> void:
 	if full:
 		var text_pos := Vector2(bar.position.x, bar.end.y + 34)
 		var align := HORIZONTAL_ALIGNMENT_RIGHT if right_side else HORIZONTAL_ALIGNMENT_LEFT
-		draw_string_outline(FONT, text_pos, "SUPER", align, bar.size.x, 32, 8, COLOR_OUTLINE)
-		draw_string(FONT, text_pos, "SUPER", align, bar.size.x, 32, COLOR_SPECIAL_FULL)
+		var super_size := _fit_size("SUPER", bar.size.x, 32)
+		draw_string(STROKE, text_pos, "SUPER", align, bar.size.x, super_size, COLOR_SPECIAL_FULL)
+
+
+# Menor tamanho (em px, a partir de `size`) para `text` caber em `max_width`.
+# Nunca desce abaixo de MIN_TEXT_SIZE: o texto pode ficar menor, mas não some.
+func _fit_size(text: String, max_width: float, size: int) -> int:
+	var fitted := size
+	while fitted > MIN_TEXT_SIZE and FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fitted).x > max_width:
+		fitted -= 1
+	return fitted
 
 
 # Desenha a foto preenchendo o quadro sem distorcer (corta as sobras do centro
@@ -200,13 +214,11 @@ func _draw_ko_and_timer(center: float) -> void:
 	draw_rect(ko.grow(BORDER), COLOR_KO_BORDER)
 	draw_rect(ko, COLOR_KO_BG)
 	var ko_pos := Vector2(ko.position.x, ko.end.y - 14)
-	draw_string_outline(FONT, ko_pos, "KO", HORIZONTAL_ALIGNMENT_CENTER, ko.size.x, 52, 8, COLOR_OUTLINE)
-	draw_string(FONT, ko_pos, "KO", HORIZONTAL_ALIGNMENT_CENTER, ko.size.x, 52, COLOR_KO_TEXT)
+	draw_string(STROKE, ko_pos, "KO", HORIZONTAL_ALIGNMENT_CENTER, ko.size.x, 52, COLOR_KO_TEXT)
 
 	var timer_text := "%02d" % ceili(_time_left)
 	var timer_pos := Vector2(ko.position.x - 40, ko.end.y + 70)
-	draw_string_outline(FONT, timer_pos, timer_text, HORIZONTAL_ALIGNMENT_CENTER, ko.size.x + 80, 72, 10, COLOR_OUTLINE)
-	draw_string(FONT, timer_pos, timer_text, HORIZONTAL_ALIGNMENT_CENTER, ko.size.x + 80, 72, Color.WHITE)
+	draw_string(STROKE, timer_pos, timer_text, HORIZONTAL_ALIGNMENT_CENTER, ko.size.x + 80, 72, Color.WHITE)
 
 
 # Recorta a cabeça do topo do portrait (o personagem olha para a direita):

@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://ispfrgluegis"]
 
 [ext_resource type="Script" uid="uid://bi5gyiniet0xu" path="res://ui/hud/hud.gd" id="1_kdjhy"]
-[ext_resource type="Script" path="res://ui/hud/life_bars.gd" id="2_bars"]
+[ext_resource type="Script" uid="uid://hw4ep1grmt6r" path="res://ui/hud/life_bars.gd" id="2_bars"]
 
 [node name="CanvasLayer" type="CanvasLayer" unique_id=613537073]
 script = ExtResource("1_kdjhy")

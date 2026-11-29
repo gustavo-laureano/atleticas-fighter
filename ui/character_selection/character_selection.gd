@@ -8,7 +8,7 @@ extends Control
 const STAGE_SCENE := "res://ui/stage_selection/stage_selection.tscn"
 const MAIN_MENU_SCENE := "res://ui/main_menu/main_menu.tscn"
 const SLOT_SCENE := preload("res://ui/character_selection/character_slot.tscn")
-const ARCADE_FONT := preload("res://assets/fonts/press_start_2p/PressStart2P-Regular.ttf")
+const ARCADE_FONT := preload("res://assets/fonts/daydream_3/daydream_3.tres")
 # Total de espaços na grade (os que faltarem aparecem como bloqueados "?").
 const TOTAL_SLOTS := 8
 

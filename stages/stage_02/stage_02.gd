@@ -5,6 +5,10 @@ extends Node2D
 # de cada um na HUD. Se a fase for aberta direto no editor (F6), usa o
 # default_character nos dois.
 
+# Quando um lutador morre, espera DEATH_DELAY (para a animação de morte aparecer)
+# e mostra a tela de fim de luta (MatchEnd: "PLAYER X WINS!", revanche ou seleção).
+const DEATH_DELAY := 1.5
+
 @export var default_character: CharacterData
 
 @onready var spawns: Array[Marker2D] = [$PlayerSpawn, $Player2Spawn]
@@ -13,6 +17,7 @@ extends Node2D
 
 var _left_wall: CollisionShape2D
 var _right_wall: CollisionShape2D
+var _match_over := false
 
 
 func _ready() -> void:
@@ -33,6 +38,7 @@ func _ready() -> void:
 		# Conecta antes do add_child para a HUD receber a vida inicial emitida no _ready do Fighter.
 		player.health_changed.connect(hud.set_health.bind(i))
 		player.special_changed.connect(hud.set_special.bind(i))
+		player.died.connect(_on_fighter_died.bind(i))
 		add_child(player)
 		# O jogador 2 começa olhando para o jogador 1.
 		player.sprite.flip_h = player.player_id == 2
@@ -42,6 +48,17 @@ func _ready() -> void:
 	var intro := FightIntro.new()
 	intro.tree_exited.connect(Music.play_fight)
 	add_child(intro)
+
+
+# `loser` é o índice do lutador que morreu (0 = jogador 1). Quem sobrou venceu.
+func _on_fighter_died(loser: int) -> void:
+	if _match_over:
+		return
+	_match_over = true
+	await get_tree().create_timer(DEATH_DELAY).timeout
+	var match_end := MatchEnd.new()
+	match_end.winner = 2 - loser
+	add_child(match_end)
 
 
 # Cria paredes invisíveis nas bordas esquerda e direita da tela.

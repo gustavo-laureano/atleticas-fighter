@@ -3,7 +3,7 @@ extends Fighter
 
 const SPEED := 300.0
 # Com GRAVITY_SCALE 1.8 sobe ~440 px (mais que o corpo, de 400): dá para passar por cima.
-const JUMP_VELOCITY := -1250.0
+const JUMP_VELOCITY := -1139.0  # 1º pulo; os dois somam Fighter.JUMP_HEIGHT
 const MAX_JUMPS := 2
 const COMBO_WINDOW_MS := 450
 const COMBO_ANIMATION := &"combo"
@@ -102,10 +102,16 @@ func _physics_process(delta: float) -> void:
 		slide_with_knockback()
 		return
 
-	if update_block(Input.is_action_pressed(action("block"))):
-		face_direction(direction)
+	# Defende com o botão de defesa ou segurando para trás (no chão). Segurando
+	# para trás recua devagar e continua de frente para o adversário.
+	var holding_back := is_on_floor() and is_holding_back(direction)
+	var back_speed := back_block_speed(holding_back, SPEED)
+	# Pulo tem prioridade sobre a defesa: senão, segurando para trás, o pulo nunca sai.
+	if update_block((Input.is_action_pressed(action("block")) or holding_back) and not has_jump_buffered()):
+		if not holding_back:
+			face_direction(direction)
 		if is_on_floor():
-			move_horizontal(0.0, SPEED, delta)
+			move_horizontal(direction if holding_back else 0.0, back_speed, delta)
 		slide_with_knockback()
 		play_animation(&"crouch_block" if is_sneaking else &"block")
 		return

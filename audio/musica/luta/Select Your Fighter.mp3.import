@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://uru6rl4brd6h"
+path="res://.godot/imported/Select Your Fighter.mp3-f44f4cc12b462412618b505163f071cd.mp3str"
+
+[deps]
+
+source_file="res://audio/musica/luta/Select Your Fighter.mp3"
+dest_files=["res://.godot/imported/Select Your Fighter.mp3-f44f4cc12b462412618b505163f071cd.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

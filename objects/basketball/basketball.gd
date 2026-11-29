@@ -11,7 +11,7 @@ const BLAST_TEXTURE := preload("res://objects/bola_basquete/fogo_explosao.png")
 
 const RADIUS := 60.0
 const HITBOX_RADIUS := 70.0
-const SPEED := 1100.0
+const SPEED := 1700.0
 const SPIN := 10.0
 const MAX_DISTANCE := 2200.0
 
