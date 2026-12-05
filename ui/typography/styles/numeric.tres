@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ArcadeTextStyle" format=3]
+
+[ext_resource type="Script" path="res://ui/typography/arcade_text_style.gd" id="1_style"]
+
+[resource]
+script = ExtResource("1_style")
+family = 0
+weight = 0
+size = 24
+tracking = 0
+uppercase = true
+ink = 0
+gradient = 1
+stroke = 2
+stroke_ink = 4
+shadow = 2
+shadow_ink = 5

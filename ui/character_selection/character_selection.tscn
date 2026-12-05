@@ -7,25 +7,27 @@
 [ext_resource type="FontVariation" path="res://assets/fonts/daydream_3/daydream_3.tres" id="4_ulchu"]
 [ext_resource type="Texture2D" path="res://ui/character_selection/bg_character_select.png" id="5_bg"]
 [ext_resource type="Texture2D" path="res://ui/character_selection/chanfro_overlay.png" id="6_chanfro"]
+[ext_resource type="Script" path="res://ui/typography/arcade_label.gd" id="7_arcade_label"]
+[ext_resource type="Resource" path="res://ui/typography/styles/player_name.tres" id="8_name_style"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_title"]
 font = ExtResource("4_ulchu")
 font_size = 48
-font_color = Color(1, 0.86, 0.15, 1)
+font_color = Color(1, 0.8470588, 0.2901961, 1)
 outline_size = 12
-outline_color = Color(0.12, 0.02, 0.02, 1)
+outline_color = Color(0, 0, 0, 1)
 shadow_size = 8
-shadow_color = Color(0.45, 0.03, 0.03, 1)
+shadow_color = Color(0, 0, 0, 0.85)
 shadow_offset = Vector2(6, 6)
 
 [sub_resource type="LabelSettings" id="LabelSettings_vs"]
 font = ExtResource("4_ulchu")
 font_size = 64
-font_color = Color(1, 0.78, 0.1, 1)
+font_color = Color(1, 0.8470588, 0.2901961, 1)
 outline_size = 12
-outline_color = Color(0.15, 0.02, 0.02, 1)
+outline_color = Color(0, 0, 0, 1)
 shadow_size = 8
-shadow_color = Color(0.5, 0.04, 0.04, 1)
+shadow_color = Color(0, 0, 0, 0.85)
 shadow_offset = Vector2(6, 6)
 
 [sub_resource type="LabelSettings" id="LabelSettings_p1"]
@@ -45,17 +47,7 @@ font_color = Color(1, 0.38, 0.42, 1)
 outline_size = 10
 outline_color = Color(0, 0, 0, 1)
 shadow_size = 6
-shadow_color = Color(0.35, 0.05, 0.05, 1)
-shadow_offset = Vector2(4, 4)
-
-[sub_resource type="LabelSettings" id="LabelSettings_name"]
-font = ExtResource("4_ulchu")
-font_size = 38
-font_color = Color(1, 0.88, 0.2, 1)
-outline_size = 10
-outline_color = Color(0, 0, 0, 1)
-shadow_size = 6
-shadow_color = Color(0.45, 0.04, 0.04, 1)
+shadow_color = Color(0, 0, 0, 0.85)
 shadow_offset = Vector2(4, 4)
 
 [sub_resource type="LabelSettings" id="LabelSettings_hint"]
@@ -212,9 +204,13 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 text = "---"
-label_settings = SubResource("LabelSettings_name")
 horizontal_alignment = 0
 vertical_alignment = 1
+script = ExtResource("7_arcade_label")
+text_style = ExtResource("8_name_style")
+size_override = 16
+player_side = 1
+fit_width = 460.0
 
 [node name="Hint" type="Label" parent="Layout/BottomBar" unique_id=1808605117]
 layout_mode = 2
@@ -228,6 +224,10 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 text = "---"
-label_settings = SubResource("LabelSettings_name")
 horizontal_alignment = 2
 vertical_alignment = 1
+script = ExtResource("7_arcade_label")
+text_style = ExtResource("8_name_style")
+size_override = 16
+player_side = 2
+fit_width = 460.0

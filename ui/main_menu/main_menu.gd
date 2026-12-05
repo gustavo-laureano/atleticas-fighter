@@ -2,7 +2,7 @@ extends Control
 
 const CHARACTER_SELECTION_SCENE := "res://ui/character_selection/character_selection.tscn"
 const COLOR_IDLE := Color(1, 1, 1, 1)
-const COLOR_FOCUS := Color(1, 0.8, 0.1, 1)
+const COLOR_FOCUS := Color(1, 0.8470588, 0.2901961, 1)
 const CURSOR := "▶ "
 const FOCUS_SCALE := Vector2(1.08, 1.08)
 

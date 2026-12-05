@@ -9,17 +9,17 @@ extends CanvasLayer
 
 const CHARACTER_SELECTION_SCENE := "res://ui/character_selection/character_selection.tscn"
 const FONT: Font = preload("res://assets/fonts/daydream_3/daydream_3.tres")
+const ANNOUNCE_STYLE := preload("res://ui/typography/styles/announce.tres")
 # Larguras máximas (px) dentro da tela 1920 x 1080: o texto diminui até caber.
 const TITLE_MAX_WIDTH := 1500.0
 const BUTTON_MAX_WIDTH := 1100.0
 const MIN_TEXT_SIZE := 18
 const DIM_COLOR := Color(0, 0, 0, 0.65)
-const TITLE_COLOR := Color(1, 0.85, 0.1)
+const TITLE_COLOR := Color(1, 0.8470588, 0.2901961, 1)
 const OUTLINE_COLOR := Color.BLACK
 const BUTTON_COLOR := Color.WHITE
-const FOCUS_COLOR := Color(1, 0.8, 0.1)
+const FOCUS_COLOR := Color(1, 0.8470588, 0.2901961, 1)
 const CURSOR := "▶ "
-const TITLE_SIZE := 150
 const BUTTON_SIZE := 56
 const OUTLINE_SIZE := 18
 const SLAM_TIME := 0.25
@@ -77,15 +77,17 @@ func _ready() -> void:
 	_buttons[0].grab_focus()
 
 
+# Título no estilo de anúncio do sistema tipográfico (contorno e sombra do
+# estilo), preenchido com TITLE_COLOR. Sem o fill_override, usa o degradê do
+# estilo.
 func _make_title(text: String) -> Label:
-	var label := Label.new()
+	var label := ArcadeLabel.new()
+	label.text_style = ANNOUNCE_STYLE
+	label.size_override = ArcadeType.Size.XL
+	label.fit_width = TITLE_MAX_WIDTH
+	label.fill_override = TITLE_COLOR
 	label.text = text
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.add_theme_font_override("font", FONT)
-	label.add_theme_font_size_override("font_size", _fit_size(text, TITLE_MAX_WIDTH, TITLE_SIZE))
-	label.add_theme_color_override("font_color", TITLE_COLOR)
-	label.add_theme_color_override("font_outline_color", OUTLINE_COLOR)
-	label.add_theme_constant_override("outline_size", OUTLINE_SIZE)
 	return label
 
 
