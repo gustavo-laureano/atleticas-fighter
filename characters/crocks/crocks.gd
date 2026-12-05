@@ -176,20 +176,33 @@ func _start_special() -> void:
 	show_aura()
 	# Preparação com a aura (frames 0 e 1).
 	await play_attack(SPECIAL_ANIMATION, [0, 1], SPECIAL_WINDUP, 0)
-	if current_health <= 0:
+	if _special_interrupted():
 		return
 	await _special_leap(opponent)
-	if current_health <= 0:
+	if _special_interrupted():
 		return
 	# Aterrissagem e recuperação.
 	await _show_special_frame(4, SPECIAL_LAND_TIME)
 	await _show_special_frame(5, SPECIAL_RECOVER_TIME)
-	if current_health <= 0:
+	if _special_interrupted():
 		return
 	# Só uma mordida: a do salto. Sem mordida final.
 	hide_aura()
 	is_attacking = false
 	start_recovery(ATTACK_RECOVERY)
+
+
+# Morreu ou foi arremessado durante o especial: encerra o golpe. Morto fica
+# com is_attacking (a animação de morte não pode ser trocada).
+func _special_interrupted() -> bool:
+	if current_health <= 0:
+		return true
+	if is_launched():
+		_special_moving = false
+		_special_hit_active = false
+		is_attacking = false
+		return true
+	return false
 
 
 # Salto na direção do adversário, mordendo no ar (frames 2 e 3). Termina ao
@@ -204,7 +217,7 @@ func _special_leap(opponent: Fighter) -> void:
 	_special_vx = side * distance / airtime
 	_special_moving = true
 	velocity.y = SPECIAL_LEAP_JUMP
-	begin_attack(SPECIAL_DAMAGE_LEAP, false, SPECIAL_KNOCKBACK_LEAP)
+	begin_attack(SPECIAL_DAMAGE_LEAP, false, SPECIAL_KNOCKBACK_LEAP, true)
 	_special_hit_active = true
 	sprite.play(SPECIAL_ANIMATION)
 	sprite.pause()
@@ -213,8 +226,9 @@ func _special_leap(opponent: Fighter) -> void:
 	var elapsed := 0.0
 	while elapsed < 0.05 or not is_on_floor():
 		await get_tree().physics_frame
-		if current_health <= 0:
+		if current_health <= 0 or is_launched():
 			_special_moving = false
+			_special_hit_active = false
 			return
 		elapsed += get_physics_process_delta_time()
 		if velocity.y > 0.0:
@@ -227,7 +241,7 @@ func _special_leap(opponent: Fighter) -> void:
 
 
 func _show_special_frame(frame: int, seconds: float) -> void:
-	if current_health <= 0:
+	if current_health <= 0 or is_launched():
 		return
 	sprite.play(SPECIAL_ANIMATION)
 	sprite.pause()
@@ -268,7 +282,13 @@ func _play_combo() -> void:
 		face_direction(Input.get_axis(action("left"), action("right")))
 		start_lunge(COMBO_LUNGE[combo_step])
 		# Um frame da animação "combo" por clique.
-		await play_attack(COMBO_ANIMATION, [combo_step])
+		# O último golpe do combo arremessa quem apanha (ragdoll, ver Fighter.launch).
+		var last := combo_step == COMBO_SIZE - 1
+		await play_attack(COMBO_ANIMATION, [combo_step], ATTACK_DURATION, -1, false, last)
+		# Arremessado no meio do combo: para de golpear.
+		if is_launched() or current_health <= 0:
+			_reset_combo()
+			break
 		combo_step += 1
 
 		if combo_step >= COMBO_SIZE:

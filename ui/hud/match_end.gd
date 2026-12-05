@@ -24,6 +24,11 @@ const BUTTON_SIZE := 56
 const OUTLINE_SIZE := 18
 const SLAM_TIME := 0.25
 const BUTTON_FADE_TIME := 0.3
+# Locução "PLAYER X WINS" (índice = vencedor - 1).
+const WIN_SOUNDS: Array[AudioStream] = [
+	preload("res://audio/player1wins.mp3"),
+	preload("res://audio/player2wins.mp3"),
+]
 
 var winner := 1
 
@@ -61,6 +66,10 @@ func _ready() -> void:
 	_buttons = [rematch, menu]
 
 	_link_focus()
+	var voice := AudioStreamPlayer.new()
+	voice.stream = WIN_SOUNDS[clampi(winner, 1, 2) - 1]
+	add_child(voice)
+	voice.play()
 	# Animação de entrada: o título "bate" na tela e os botões aparecem depois.
 	await get_tree().process_frame
 	title.pivot_offset = title.size / 2.0

@@ -157,7 +157,7 @@ func _start_special() -> void:
 	velocity.x = 0
 	show_aura()
 	await play_attack(SPECIAL_ANIMATION, [0, 1, 2], SPECIAL_WINDUP)
-	if current_health > 0:
+	if current_health > 0 and not is_launched():
 		sprite.frame = SPECIAL_THROW_FRAME
 		_throw_ball()
 		await get_tree().create_timer(SPECIAL_THROW_HOLD).timeout
@@ -196,7 +196,13 @@ func _play_combo() -> void:
 		start_lunge(COMBO_LUNGE[combo_step])
 		# A animação "combo" contém jab, hook e uppercut nos frames 0, 1 e 2.
 		# Exibimos só um frame por clique, em vez de tocar os três de uma vez.
-		await play_attack(COMBO_ANIMATION, [combo_step])
+		# O último golpe do combo arremessa quem apanha (ragdoll, ver Fighter.launch).
+		var last := combo_step == COMBO_SIZE - 1
+		await play_attack(COMBO_ANIMATION, [combo_step], ATTACK_DURATION, -1, false, last)
+		# Arremessado no meio do combo: para de golpear.
+		if is_launched() or current_health <= 0:
+			_reset_combo()
+			break
 		combo_step += 1
 
 		if combo_step >= COMBO_SIZE:

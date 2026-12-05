@@ -82,15 +82,19 @@ func _build_slots() -> void:
 		grid.add_child(_make_locked_slot())
 
 
+# Mesmo tamanho e borda dos cards de personagem (character_slot.tscn), para a
+# grade ficar simétrica: todos os quadrados iguais.
 func _make_locked_slot() -> PanelContainer:
 	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(140, 140)
+	var reference: Control = SLOT_SCENE.instantiate()
+	panel.custom_minimum_size = reference.custom_minimum_size
+	reference.free()
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(0.08, 0.05, 0.07, 0.85)
-	style.border_width_left = 4
-	style.border_width_top = 4
-	style.border_width_right = 4
-	style.border_width_bottom = 4
+	style.border_width_left = 3
+	style.border_width_top = 3
+	style.border_width_right = 3
+	style.border_width_bottom = 3
 	style.border_color = Color(0.32, 0.25, 0.28, 0.9)
 	panel.add_theme_stylebox_override("panel", style)
 	var lbl := Label.new()

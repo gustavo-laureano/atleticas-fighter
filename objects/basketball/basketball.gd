@@ -11,8 +11,8 @@ const BLAST_TEXTURE := preload("res://objects/bola_basquete/fogo_explosao.png")
 
 const RADIUS := 60.0
 const HITBOX_RADIUS := 70.0
-const SPEED := 1700.0
-const SPIN := 10.0
+const SPEED := 2300.0
+const SPIN := 13.5
 const MAX_DISTANCE := 2200.0
 
 # Medidas em "pixels de arte": a bola ocupa 52 px nos sprites de fogo, e a
@@ -93,7 +93,7 @@ func _on_area_entered(area: Area2D) -> void:
 	if target == null or target == thrower or is_queued_for_deletion():
 		return
 	if is_instance_valid(thrower):
-		thrower.hit(target, damage, knockback, signf(velocity.x))
+		thrower.hit(target, damage, knockback, signf(velocity.x), true)
 	else:
 		target.take_damage(damage)
 	_explode()

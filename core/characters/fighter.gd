@@ -115,6 +115,36 @@ const HURT_TIME := 0.25
 # na velocidade pedida (px/s) e perde força até parar em KNOCKBACK_TIME.
 const KNOCKBACK_TIME := 0.3
 const LAND_MS := 120
+# Golpe baixo (agachado) que acerta sem defesa LEVANTA quem apanhou, e ele fica
+# em pé por esse tempo (s). Assim dois lutadores agachados trocando golpes não
+# travam um ao outro: quem apanha sai da postura agachada.
+const LOW_HIT_STAND_TIME := 0.35
+# A cada LOW_STREAK_HITS golpes baixos seguidos que acertam (um até
+# LOW_STREAK_WINDOW s depois do outro), o último arremessa quem apanhou,
+# igual ao último golpe do combo em pé.
+const LOW_STREAK_HITS := 3
+const LOW_STREAK_WINDOW := 1.2
+# Arremesso (ragdoll) do último golpe do combo: quem apanha (sem defender) é
+# jogado para trás em arco (pose "hurt", inclinando para trás), e ao tocar o
+# chão fica caído no 2º frame da animação "die" (KNOCKDOWN_FRAME): quica uma
+# vez, fica no chão KNOCKDOWN_TIME e levanta (pose "hurt") em GETUP_TIME.
+# Sem esse frame, o desenho gira até deitar (90 graus). Fica sem controle e
+# invencível do arremesso até levantar (sem "juggle" infinito).
+# LAUNCH_VELOCITY: x = para trás (px/s), y = para cima (negativo).
+# Com a gravidade dos lutadores voa ~0,75 s e ~400 px antes do quique.
+const LAUNCH_VELOCITY := Vector2(550.0, -650.0)
+const LAUNCH_BOUNCE := -260.0           # impulso para cima do quique
+const LAUNCH_BOUNCE_X_FACTOR := 0.5     # quanto da velocidade para trás sobra no quique
+const LAUNCH_SPIN_SPEED := 4.0          # rad/s girando no ar
+const LAUNCH_AIR_TILT := deg_to_rad(35.0)  # inclinação máxima no ar (com o frame caído)
+const KNOCKDOWN_ANIMATION := &"die"
+const KNOCKDOWN_FRAME := 1              # 2º frame do die
+const LAUNCH_GROUND_FRICTION := 2000.0  # px/s² deslizando deitado
+const KNOCKDOWN_TIME := 0.5
+const GETUP_TIME := 0.2
+# Altura (px, a partir do pé) do meio do corpo deitado, quando não há o
+# frame caído e o desenho é girado 90 graus.
+const LYING_HEIGHT := 90.0
 
 # Aura branca durante o especial (objects/bola_basquete/aura_especial.png,
 # gerada por tools/gerar_aura.py). Quadro 128x160 de pixel-art, ampliado.
@@ -179,6 +209,18 @@ var _hurt_until_ms := 0
 # Empurrão em andamento: velocidade inicial (com sinal) e até quando.
 var _knockback_speed := 0.0
 var _knockback_until_ms := 0
+# O golpe atual arremessa quem apanha (último golpe do combo).
+var _attack_launches := false
+# Sequência de golpes baixos que acertaram: quantos e quando foi o último.
+var _low_streak := 0
+var _low_streak_last_ms := 0
+# Arremesso (ragdoll) em andamento. Ver launch().
+enum LaunchPhase { NONE, AIR, BOUNCE, DOWN, GETUP }
+var _launch_phase := LaunchPhase.NONE
+var _launch_dir := 0.0
+var _launch_timer := 0.0
+var _tilt := 0.0
+var _sprite_base_position := Vector2.ZERO
 
 @onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var hitbox: CollisionShape2D = get_node_or_null("CollisionShape2D")
@@ -187,6 +229,7 @@ var _knockback_until_ms := 0
 func _ready() -> void:
 	add_to_group("fighters")
 	_apply_standard_size()
+	_sprite_base_position = sprite.position
 	_create_boxes()
 	current_health = max_health
 	health_changed.emit(current_health, max_health)
@@ -197,7 +240,7 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	_update_pass_through(delta)
 	_update_boxes()
-	if _is_attack_frame() and current_health > 0:
+	if _is_attack_frame() and current_health > 0 and not is_launched():
 		_check_hits()
 
 
@@ -207,7 +250,7 @@ func action(action_name: String) -> String:
 
 
 func take_damage(amount: int) -> void:
-	if amount <= 0 or current_health <= 0:
+	if amount <= 0 or current_health <= 0 or is_launched():
 		return
 	if is_blocking():
 		var chip := maxi(1, roundi(amount * BLOCK_DAMAGE_FACTOR))
@@ -275,9 +318,11 @@ func _is_attack_frame() -> bool:
 
 # Subclasses: chame no início de cada golpe, para ele poder acertar de novo.
 # `damage` < 0 usa o attack_damage do lutador.
-func begin_attack(damage := -1, low := false, knockback := 0.0) -> void:
+# `launches`: o golpe arremessa quem apanha (ver launch()).
+func begin_attack(damage := -1, low := false, knockback := 0.0, launches := false) -> void:
 	_attack_is_low = low
 	_attack_knockback = knockback
+	_attack_launches = launches
 	_already_hit.clear()
 	_attack_started_ms = Time.get_ticks_msec()
 	_attack_damage_now = attack_damage if damage < 0 else damage
@@ -288,7 +333,8 @@ func begin_attack(damage := -1, low := false, knockback := 0.0) -> void:
 # vazio = todos. `damage` < 0 usa o attack_damage. Use com await.
 # O tempo é dividido pela "Duração" relativa de cada frame no SpriteFrames:
 # um frame com 2.0 fica o dobro do tempo de um com 1.0.
-func play_attack(animation: StringName, frames: Array[int] = [], duration := ATTACK_DURATION, damage := -1, low := false) -> void:
+# Um golpe interrompido (morte ou arremesso) retorna antes do fim.
+func play_attack(animation: StringName, frames: Array[int] = [], duration := ATTACK_DURATION, damage := -1, low := false, launches := false) -> void:
 	var shown: Array[int] = frames.duplicate()
 	if shown.is_empty():
 		shown.assign(range(sprite.sprite_frames.get_frame_count(animation)))
@@ -296,13 +342,13 @@ func play_attack(animation: StringName, frames: Array[int] = [], duration := ATT
 	for frame in shown:
 		total_weight += sprite.sprite_frames.get_frame_duration(animation, frame)
 	# Morto não golpeia: um combo em andamento não pode trocar a animação de morte.
-	if current_health <= 0:
+	if current_health <= 0 or is_launched():
 		return
-	begin_attack(damage, low)
+	begin_attack(damage, low, 0.0, launches)
 	sprite.play(animation)
 	sprite.pause()
 	for frame in shown:
-		if current_health <= 0:
+		if current_health <= 0 or is_launched():
 			return
 		sprite.frame = frame
 		var weight := sprite.sprite_frames.get_frame_duration(animation, frame)
@@ -313,6 +359,9 @@ func play_attack(animation: StringName, frames: Array[int] = [], duration := ATT
 # Deixa o lutador em recuperação por `seconds` (nunca encurta uma já em andamento).
 # `cancelable`: se andar/pular pode cortar o fim dela (ver RECOVERY_CANCEL_AFTER).
 func start_recovery(seconds: float, cancelable := true) -> void:
+	# Arremessado não acumula recuperação: ao levantar já está livre.
+	if is_launched():
+		return
 	var now := Time.get_ticks_msec()
 	var until := now + roundi(seconds * 1000.0)
 	if until > _recovery_until_ms:
@@ -480,6 +529,126 @@ func is_crouching() -> bool:
 	return _crouching
 
 
+# Tira o lutador da postura agachada e trava ela por `seconds` (golpe baixo
+# que acertou). Segurar agachar volta a agachar quando a trava acaba.
+func force_stand(seconds := LOW_HIT_STAND_TIME) -> void:
+	_crouching = false
+	_crouch_locked_until_ms = Time.get_ticks_msec() + roundi(seconds * 1000.0)
+
+
+func is_launched() -> bool:
+	return _launch_phase != LaunchPhase.NONE
+
+
+# Arremessa o lutador para o lado de `direction` (-1/+1), como um boneco de
+# pano: voa em arco girando para trás, quica, fica deitado e levanta. Enquanto
+# isso o _physics_process da subclasse fica desligado (sem controle) e a
+# hurtbox some (invencível). Golpes em andamento são interrompidos.
+func launch(direction: float) -> void:
+	if current_health <= 0 or is_launched():
+		return
+	_launch_dir = signf(direction)
+	if _launch_dir == 0.0:
+		_launch_dir = 1.0 if sprite.flip_h else -1.0
+	_launch_phase = LaunchPhase.AIR
+	_launch_timer = 0.0
+	hide_aura()
+	_crouching = false
+	_blocking = false
+	_recovery_until_ms = 0
+	_lunge_until_ms = 0
+	_knockback_until_ms = 0
+	_hurt_until_ms = 0
+	_blockstun_until_ms = 0
+	_attack_buffer_until_ms = 0
+	_jump_buffer_until_ms = 0
+	# Olha para quem bateu e cai de costas.
+	face_direction(-_launch_dir)
+	velocity = Vector2(_launch_dir * LAUNCH_VELOCITY.x, LAUNCH_VELOCITY.y)
+	if sprite.sprite_frames.has_animation(&"hurt"):
+		sprite.play(&"hurt")
+	set_physics_process(false)
+	get_tree().physics_frame.connect(_launch_step)
+
+
+func _launch_step() -> void:
+	var delta := get_physics_process_delta_time()
+	var knockdown_frame := _has_knockdown_frame()
+	# Com o frame caído o desenho já está deitado: não gira no chão.
+	var lying := 0.0 if knockdown_frame else _launch_dir * PI / 2.0
+	_launch_timer += delta
+	match _launch_phase:
+		LaunchPhase.AIR, LaunchPhase.BOUNCE:
+			apply_gravity(delta)
+			var falling := velocity.y > 0.0
+			move_and_slide()
+			if _launch_phase == LaunchPhase.AIR:
+				var air_tilt := _launch_dir * LAUNCH_AIR_TILT if knockdown_frame else lying
+				_set_tilt(move_toward(_tilt, air_tilt, LAUNCH_SPIN_SPEED * delta))
+			if falling and is_on_floor():
+				if _launch_phase == LaunchPhase.AIR:
+					_launch_phase = LaunchPhase.BOUNCE
+					velocity = Vector2(velocity.x * LAUNCH_BOUNCE_X_FACTOR, LAUNCH_BOUNCE)
+					# Tocou o chão: fica caído (o quique já é no frame caído).
+					_show_knockdown_pose()
+					_set_tilt(lying)
+				else:
+					_launch_phase = LaunchPhase.DOWN
+					_launch_timer = 0.0
+					_set_tilt(lying)
+		LaunchPhase.DOWN:
+			velocity.x = move_toward(velocity.x, 0.0, LAUNCH_GROUND_FRICTION * delta)
+			apply_gravity(delta)
+			move_and_slide()
+			if _launch_timer >= KNOCKDOWN_TIME:
+				_launch_phase = LaunchPhase.GETUP
+				_launch_timer = 0.0
+				# Levantando: volta para a pose "hurt".
+				if knockdown_frame and sprite.sprite_frames.has_animation(&"hurt"):
+					sprite.play(&"hurt")
+		LaunchPhase.GETUP:
+			velocity.x = 0.0
+			apply_gravity(delta)
+			move_and_slide()
+			_set_tilt(lerpf(lying, 0.0, clampf(_launch_timer / GETUP_TIME, 0.0, 1.0)))
+			if _launch_timer >= GETUP_TIME:
+				_end_launch()
+
+
+func _has_knockdown_frame() -> bool:
+	return sprite.sprite_frames.has_animation(KNOCKDOWN_ANIMATION) 		and sprite.sprite_frames.get_frame_count(KNOCKDOWN_ANIMATION) > KNOCKDOWN_FRAME
+
+
+# Pose de caído: o 2º frame do "die", parado (o pé do desenho fica no chão).
+func _show_knockdown_pose() -> void:
+	if not _has_knockdown_frame():
+		return
+	sprite.play(KNOCKDOWN_ANIMATION)
+	sprite.pause()
+	sprite.frame = KNOCKDOWN_FRAME
+
+
+func _end_launch() -> void:
+	if get_tree().physics_frame.is_connected(_launch_step):
+		get_tree().physics_frame.disconnect(_launch_step)
+	_launch_phase = LaunchPhase.NONE
+	_set_tilt(0.0)
+	velocity = Vector2.ZERO
+	if current_health > 0:
+		set_physics_process(true)
+
+
+# Gira o desenho em torno do meio do corpo (não do pé) e, quanto mais deitado,
+# mais desce esse meio, até LYING_HEIGHT: deitado, o corpo fica no chão.
+func _set_tilt(angle: float) -> void:
+	_tilt = angle
+	sprite.rotation = angle
+	var standing_pivot := Vector2(0.0, -BODY_HEIGHT / 2.0)
+	var t := clampf(absf(angle) / (PI / 2.0), 0.0, 1.0)
+	var pivot := Vector2(0.0, -lerpf(BODY_HEIGHT / 2.0, LYING_HEIGHT, t))
+	sprite.position = pivot + (_sprite_base_position - standing_pivot).rotated(angle)
+
+
 func is_blocking() -> bool:
 	return _blocking
 
@@ -622,24 +791,44 @@ func _check_hits() -> void:
 		if target.is_crouching() and not _attack_is_low:
 			continue
 		_already_hit.append(target)
-		hit(target, _attack_damage_now, _attack_knockback)
+		var blocked := target.is_blocking()
+		var launches := _attack_launches
+		if _attack_is_low:
+			var now := Time.get_ticks_msec()
+			if now - _low_streak_last_ms > roundi(LOW_STREAK_WINDOW * 1000.0):
+				_low_streak = 0
+			_low_streak += 1
+			_low_streak_last_ms = now
+			if _low_streak >= LOW_STREAK_HITS:
+				_low_streak = 0
+				launches = true
+		hit(target, _attack_damage_now, _attack_knockback, 0.0, launches)
+		# Golpe baixo que entrou levanta quem apanhou (o arremesso já cuida disso).
+		if _attack_is_low and not blocked and target.current_health > 0 and not target.is_launched():
+			target.force_stand()
 
 
 # Acerto deste lutador em `target`, de golpe ou de projétil (ex.: a bola do
 # especial): aplica o dano e enche a barra de especial de quem acertou.
 # `knockback` > 0 empurra o alvo nessa velocidade (px/s), para longe de quem
 # acertou, ou para o lado de `direction` (-1/+1) se ele for informado.
-func hit(target: Fighter, damage: int, knockback := 0.0, direction := 0.0) -> void:
+# `launches`: se o alvo não defendeu, é arremessado (launch) em vez de empurrado.
+func hit(target: Fighter, damage: int, knockback := 0.0, direction := 0.0, launches := false) -> void:
 	var blocked := target.is_blocking()
 	target.take_damage(damage)
 	gain_special(SPECIAL_GAIN_ON_HIT / 2 if blocked else SPECIAL_GAIN_ON_HIT)
+	if target.current_health <= 0:
+		return
+	var push := direction
+	if push == 0.0:
+		push = signf(target.global_position.x - global_position.x)
+	if push == 0.0:
+		push = -1.0 if sprite.flip_h else 1.0
+	if launches and not blocked:
+		target.launch(push)
+		return
 	var final_kb := maxf(knockback * BLOCK_KNOCKBACK_FACTOR, BLOCK_PUSHBACK) if blocked else knockback
-	if final_kb > 0.0 and target.current_health > 0:
-		var push := direction
-		if push == 0.0:
-			push = signf(target.global_position.x - global_position.x)
-		if push == 0.0:
-			push = -1.0 if sprite.flip_h else 1.0
+	if final_kb > 0.0:
 		target.apply_knockback(push, final_kb)
 
 
@@ -726,15 +915,17 @@ func _create_boxes() -> void:
 func _update_boxes() -> void:
 	var texture := sprite.sprite_frames.get_frame_texture(sprite.animation, sprite.frame)
 	var side := -1.0 if sprite.flip_h else 1.0
-	var attacking := _is_attack_frame() and current_health > 0
-	var key := [texture, side, attacking, current_health > 0]
+	var attacking := _is_attack_frame() and current_health > 0 and not is_launched()
+	# Morto ou arremessado não tem hurtbox (não apanha).
+	var vulnerable := current_health > 0 and not is_launched()
+	var key := [texture, side, attacking, vulnerable]
 	if key == _current_boxes:
 		return
 	_current_boxes = key
 
 	var shapes: Dictionary = _shapes_for(texture, side)
 	var no_shapes: Array[Shape2D] = []
-	_set_area_shapes(_hurtbox, _hurtbox_nodes, shapes.body if current_health > 0 else no_shapes)
+	_set_area_shapes(_hurtbox, _hurtbox_nodes, shapes.body if vulnerable else no_shapes)
 	_set_area_shapes(_attack_box, _attack_box_nodes, shapes.attack if attacking else no_shapes)
 
 
