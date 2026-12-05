@@ -100,9 +100,9 @@ func _physics_process(delta: float) -> void:
 	elif attack_pressed and not is_attacking and not is_recovering() and not is_blocking():
 		_start_air_attack()
 
-	# No começo do golpe ainda dá para virar (bater para trás sem travar).
+	# No começo do golpe ainda vira para o adversário (se ele trocou de lado).
 	if is_attacking and sprite.animation != SPECIAL_ANIMATION and can_turn_now():
-		face_direction(direction)
+		face_opponent()
 
 	# Golpeando ou se recuperando: fica parado, segurando a pose do golpe
 	# (só o avanço do início do golpe move o lutador). No ar mantém o impulso.
@@ -123,8 +123,8 @@ func _physics_process(delta: float) -> void:
 	var back_speed := back_block_speed(holding_back, SPEED)
 	# Pulo tem prioridade sobre a defesa: senão, segurando para trás, o pulo nunca sai.
 	if update_block((Input.is_action_pressed(action("block")) or holding_back) and not has_jump_buffered()):
-		if not holding_back:
-			face_direction(direction)
+		if is_on_floor():
+			face_opponent()
 		if is_on_floor():
 			move_horizontal(direction if holding_back else 0.0, back_speed, delta)
 		slide_with_knockback()
@@ -151,7 +151,7 @@ func _start_sneak_attack() -> void:
 	_reset_combo()
 	is_attacking = true
 	velocity.x = 0
-	face_direction(Input.get_axis(action("left"), action("right")))
+	face_opponent()
 	await play_attack(&"sneak-attack", [], ATTACK_DURATION, -1, true)
 	is_attacking = false
 
@@ -159,7 +159,7 @@ func _start_sneak_attack() -> void:
 func _start_air_attack() -> void:
 	_reset_combo()
 	is_attacking = true
-	face_direction(Input.get_axis(action("left"), action("right")))
+	face_opponent()
 	await play_attack(&"air_attack", [], ATTACK_DURATION)
 	is_attacking = false
 
@@ -279,7 +279,7 @@ func _play_combo() -> void:
 
 	while combo_step < COMBO_SIZE:
 		# Vira para o lado segurado e avança um pouco no início de cada golpe.
-		face_direction(Input.get_axis(action("left"), action("right")))
+		face_opponent()
 		start_lunge(COMBO_LUNGE[combo_step])
 		# Um frame da animação "combo" por clique.
 		# O último golpe do combo arremessa quem apanha (ragdoll, ver Fighter.launch).
@@ -313,7 +313,10 @@ func _reset_combo() -> void:
 
 
 func _update_animation(direction: float) -> void:
-	face_direction(direction)
+	# Sempre de frente para o adversário. No ar mantém o lado do pulo e só vira
+	# ao aterrissar (pular por cima troca o lado na queda).
+	if is_on_floor():
+		face_opponent()
 
 	var landing := update_landing()
 

@@ -404,6 +404,13 @@ func can_turn_now() -> bool:
 	return Time.get_ticks_msec() - _attack_started_ms <= roundi(ATTACK_TURN_WINDOW * 1000.0)
 
 
+# Jogo de luta: o lutador sempre olha para o adversário. O direcional só move
+# (para trás = recua defendendo, ver is_holding_back). Morto ou arremessado não vira.
+func face_opponent() -> void:
+	if current_health > 0 and not is_launched():
+		face_direction(opponent_side())
+
+
 # Vira o desenho para o lado de `direction` (-1/+1); 0 mantém o lado atual.
 func face_direction(direction: float) -> void:
 	if direction != 0.0:
