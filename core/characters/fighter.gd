@@ -686,7 +686,8 @@ func opponent_side() -> float:
 # adversário (não ao que o lutador olha), então virar para o adversário que
 # pulou para o outro lado continua funcionando. direction = Input.get_axis.
 func is_holding_back(direction: float) -> bool:
-	return direction == -opponent_side()
+	# Analógico dá valores parciais (ex.: -0.7 na diagonal): vale o sinal.
+	return signf(direction) == -opponent_side()
 
 
 # Velocidade do recuo defendendo. Chame todo frame; quando `holding` for false o
